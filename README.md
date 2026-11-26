@@ -1,234 +1,196 @@
+<h1 align="center">DataForge</h1>
+<p align="center"><em>A home for data science competitions, datasets and notebooks at the University of Ghana.</em></p>
+
 <p align="center">
-    <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://www.yiiframework.com/image/design/logo/yii3_full_for_dark.svg">
-        <source media="(prefers-color-scheme: light)" srcset="https://www.yiiframework.com/image/design/logo/yii3_full_for_light.svg">
-        <img src="https://www.yiiframework.com/image/design/logo/yii3_full_for_light.svg" alt="Yii Framework" height="100">
-    </picture>
-    <h1 align="center">Yii 2 Basic Project Template</h1>
-    <br>
+  <a href="https://vps-xfmi.tail6c12fa.ts.net:8443/site/login"><b>Live demo</b></a> ·
+  <a href="#features">Features</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#demo-accounts">Demo accounts</a>
 </p>
 
-Yii 2 Basic Project Template is a skeleton [Yii 2](https://www.yiiframework.com/) application best for
-rapidly creating small projects.
+<p align="center">
+  <img src="docs/screenshots/competitions.png" alt="DataForge — competitions page" width="860">
+</p>
 
-The template contains the basic features including user login/logout and a contact page.
-It includes all commonly used configurations that would allow you to focus on adding new
-features to your application.
+---
 
-[![Latest Stable Version](https://img.shields.io/packagist/v/yiisoft/yii2-app-basic.svg?style=for-the-badge&label=Stable&logo=packagist)](https://packagist.org/packages/yiisoft/yii2-app-basic)
-[![Total Downloads](https://img.shields.io/packagist/dt/yiisoft/yii2-app-basic.svg?style=for-the-badge&label=Downloads)](https://packagist.org/packages/yiisoft/yii2-app-basic)
-[![build](https://img.shields.io/github/actions/workflow/status/yiisoft/yii2-app-basic/build.yml?style=for-the-badge&logo=github&label=Build)](https://github.com/yiisoft/yii2-app-basic/actions?query=workflow%3Abuild)
-[![codecov](https://img.shields.io/codecov/c/github/yiisoft/yii2-app-basic.svg?style=for-the-badge&logo=codecov&logoColor=white&label=Codecov)](https://codecov.io/gh/yiisoft/yii2-app-basic)
-[![Static Analysis](https://img.shields.io/github/actions/workflow/status/yiisoft/yii2-app-basic/static.yml?style=for-the-badge&label=Static)](https://github.com/yiisoft/yii2-app-basic/actions/workflows/static.yml)
+## The problem
 
-<picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="docs/images/home-light.png">
-    <img src="docs/images/home-light.png" alt="Web Application Basic">
-</picture>
+Data science at the university was happening, just not in one place. A hackathon would be announced in a WhatsApp group, a challenge would go out on a department flyer, and a useful dataset would sit on someone's laptop until it was shared by hand. If you weren't in the right group at the right time, you missed it.
 
-## Docker
+For the people running these events it wasn't much better. A lecturer who wanted to set a class challenge had to collect submissions by email, mark them by hand and keep the rankings in a spreadsheet. There was no shared record of who took part, who won, or what work came out of it.
 
-[![Apache](https://img.shields.io/github/actions/workflow/status/yiisoft/yii2-app-basic/docker.yml?style=for-the-badge&logo=apache&label=Apache)](https://github.com/yiisoft/yii2-app-basic/actions/workflows/docker.yml)
+Platforms like Kaggle solve this for the world, but they aren't built around one university. Anyone can join, events aren't tied to courses or lecturers, and there's no way to know that the person on the leaderboard is actually one of our students.
 
-DIRECTORY STRUCTURE
--------------------
+## Why it was worth solving
 
-      assets/             contains assets definition
-      commands/           contains console commands (controllers)
-      config/             contains application configurations
-      controllers/        contains Web controller classes
-      mail/               contains view files for e-mails
-      models/             contains model classes
-      runtime/            contains files generated during runtime
-      tests/              contains various tests for the basic application
-      vendor/             contains dependent 3rd-party packages
-      views/              contains view files for the Web application
-      web/                contains the entry script and Web resources
+Competitions are one of the best ways to learn data science: you get a real problem, real data, and immediate feedback on how good your solution is. If students can't find those opportunities, they don't take part. If lecturers can't run them without hours of admin, they don't set them. And if results can't be trusted, they don't mean anything on a CV or in a class.
 
-REQUIREMENTS
-------------
+So the goal was simple to say and harder to build: **one trusted place where University of Ghana students find, join and compete, and where every result can be traced back to a real, verified student.**
 
-The minimum requirement by this project template that your Web server supports PHP 8.2.
+## How we built it
 
-INSTALLATION
-------------
+### Everything is a post
 
-> [!IMPORTANT]
-> - The minimum required [PHP](https://www.php.net/) version of Yii is PHP `8.2`.
+The first decision shaped everything else. A competition, a hackathon, a dataset, a notebook and a discussion all have the same basic life: someone creates them, they may need approval, people vote on them and link them to each other. So underneath, DataForge is built like a blog. Every item is a *post* with a type, and each type adds its own details in a separate table. That kept the core small and meant features like voting, approval history and linking worked everywhere at once.
 
-## Install via Composer
+### Making sure people are who they say they are
 
-If you do not have [Composer](https://getcomposer.org/), you may install it by following the instructions
-at [getcomposer.org](https://getcomposer.org/doc/00-intro.md#installation-nix).
+We only let people sign up with a University of Ghana email: `@st.ug.edu.gh` for students and `@ug.edu.gh` for staff. Everyone has to confirm their email before they can log in.
 
-You can then install this project template using the following command:
+But we noticed that an email address on its own isn't proof of who someone is. You can't get a UG email without being part of the university, but someone could still be using a friend's account, or have access to a mailbox that isn't theirs. Since competitions have winners and datasets carry someone's name, we wanted every action on the platform to be tied to a real student ID.
 
-~~~
-composer create-project --prefer-dist yiisoft/yii2-app-basic basic
-~~~
+So we added a second layer. Students submit their **student ID** and their **proof of registration** (the document every student can download from MIS). A lecturer reviews it and approves or rejects it. Until a student is verified, they can browse everything but can't create or join competitions, teams, datasets or notebooks. Once they are, everything they do (every submission, every dataset, every team they join) is linked to that ID and can be traced.
 
-Now you should be able to access the application through the following URL, assuming `basic` is the directory
-directly under the Web root.
+The university's real verification process involves more steps and more offices than we could reproduce. What's here is a simplified version of that approval process, but it keeps the important part: a real person checks a real document before anyone can take part.
 
-~~~
-http://localhost/basic/web/
-~~~
+### Who does what
 
-## Install from an Archive File
+Staff accounts become **moderators** automatically. Moderators are the lecturers: they verify students, approve competitions before they go live, and verify datasets and notebooks. **Admins** can do everything a moderator can, and are the only ones who can change someone's role, from a Users & Roles page.
 
-Extract the archive file downloaded from [yiiframework.com](https://www.yiiframework.com/download/) to
-a directory named `basic` that is directly under the Web root.
+Competitions need approval before they're published because they're a promise to other students: a deadline, a prize, a fair set of rules. Datasets and notebooks can be published straight away, marked as *unverified*, or sent to a moderator to be verified first.
 
-Set cookie validation key in `config/web.php` file to some random secret string:
+### Keeping competitions fair
 
-```php
-'request' => [
-    // !!! insert a secret key in the following (if it is empty) - this is required by cookie validation
-    'cookieValidationKey' => '<secret random string goes here>',
-],
+A leaderboard is only worth something if the rules can't move under people's feet. So once anyone has registered for a competition, the organiser can no longer change the scoring metric, who can enter, the team sizes or the daily submission limit. Deadlines can only be moved later, never earlier. After the first submission is scored, the answer key is locked too.
+
+Competitions can run in one of two ways. In the simple mode, people register and submit at any time until the deadline. In the sequential mode, registration closes first and submissions open afterwards, with at least a day between the two, so everyone starts at the same moment.
+
+Submissions are scored automatically against a hidden answer key, using **accuracy** or **RMSE**, and ranked on a live leaderboard. If two entries tie, the one submitted first wins.
+
+### Teams that behave like real teams
+
+Teams exist on their own, not inside a single competition, so a group of friends can stay together across several events. Nobody is added to a team without agreeing to it: an owner invites you, or you ask to join and the owner approves.
+
+When a team enters a competition, the owner picks which members are on the line-up. One person can only be in one entry per competition, either on their own or with one team, so nobody can win twice. Once a team makes its first submission, its line-up is locked, and members on a locked line-up can't walk away mid-competition. If an owner wants to leave, they hand ownership to someone else first. When the last member leaves, the team isn't deleted; it moves to *Past Teams*, so its history stays.
+
+### Other security choices
+
+- Sessions end after 10 minutes of inactivity.
+- Password reset links expire after an hour and can only be used once.
+- Actions like joining a team, approving a request or withdrawing from a competition only work as form submissions, never as plain links someone could trick you into clicking.
+- Uploaded files are only served from the uploads folder, so a crafted link can't read anything else on the server.
+- Email goes out through the Brevo API over HTTPS, because the server's host blocks outgoing mail ports. The API key lives in a config file that is never committed.
+
+## Features
+
+**For students**
+- Browse competitions and hackathons in a list or a card grid, filtered by type, status and reward.
+- Register on your own or with a team, upload a CSV and see your score straight away.
+- See live leaderboards that show whether each entry is a person or a team.
+- Create teams, invite people or ask to join, choose line-ups and track your team's results.
+- Publish datasets (CSV files are previewed in the browser) and Jupyter notebooks (`.ipynb`, shown with code, notes and outputs).
+- Link notebooks and datasets to a competition or a topic, and upvote other people's work.
+- A personal dashboard with your competitions, teams, wins and top-10% finishes.
+- A notifications page for approvals, with a count on the bell.
+
+**For lecturers (moderators)**
+- Create and run competitions with your own data, metric, deadlines, team sizes and reward.
+- Approve or reject competitions, datasets and notebooks.
+- Review student ID verification requests, with the proof of registration document.
+
+**For admins**
+- Everything above, plus a Users & Roles page to make people students, moderators or admins.
+
+**Everyone**
+- Light and dark mode, switchable from every page, including sign-in and sign-up.
+
+## Screenshots
+
+| | |
+|---|---|
+| <img src="docs/screenshots/dashboard.png" alt="Dashboard" width="420"> | <img src="docs/screenshots/competition.png" alt="A competition page" width="420"> |
+| **Dashboard** — your competitions, teams and results at a glance | **A competition** — rules, timeline and how to enter |
+| <img src="docs/screenshots/leaderboard.png" alt="Leaderboard" width="420"> | <img src="docs/screenshots/team.png" alt="Team page" width="420"> |
+| **Leaderboard** — people and teams ranked by score | **Team page** — members, requests, line-ups and stats |
+| <img src="docs/screenshots/dataset.png" alt="Dataset page" width="420"> | <img src="docs/screenshots/notebook.png" alt="Notebook page" width="420"> |
+| **Dataset** — preview, details and linked notebooks | **Notebook** — a real `.ipynb`, rendered |
+| <img src="docs/screenshots/approvals.png" alt="Approvals page" width="420"> | <img src="docs/screenshots/light-mode.png" alt="Light mode" width="420"> |
+| **Approvals** — what lecturers review | **Light mode** |
+
+## Built with
+
+- **Yii2** (PHP 8.2+), Bootstrap 5
+- **Microsoft SQL Server**
+- Yii RBAC for roles and permissions
+- Symfony Mailer with the Brevo API for email
+- Hosted on IIS on a Windows server
+
+## Getting started
+
+### Requirements
+- PHP 8.2+ with the `pdo_sqlsrv` extension
+- Composer
+- Microsoft SQL Server
+
+### 1. Install
+```bash
+git clone https://github.com/VanessaAttaFynn/DataForge.git
+cd DataForge
+composer install
 ```
 
-You can then access the application through the following URL:
-
-~~~
-http://localhost/basic/web/
-~~~
-
-## Install with Docker
-
-Update your vendor packages
-
-    docker-compose run --rm php composer update --prefer-dist
-    
-Run the installation triggers (creating cookie validation code)
-
-    docker-compose run --rm php composer install    
-    
-Start the container
-
-    docker-compose up -d
-    
-You can then access the application through the following URL:
-
-    http://127.0.0.1:8000
-
-Run tests inside the container
-
-    docker compose exec -T php vendor/bin/codecept build
-    docker compose exec -T php vendor/bin/codecept run
-
-**NOTES:** 
-- Minimum required Docker engine version `17.04` for development (see [Performance tuning for volume mounts](https://docs.docker.com/docker-for-mac/osxfs-caching/))
-- The default configuration uses a host-volume in your home directory `~/.composer-docker/cache` for Composer caches
-
-
-CONFIGURATION
--------------
-
-## Database
-
-Edit the file `config/db.php` with real data, for example:
-
+### 2. Configure
+Create a database, then set your connection in `config/db.php`:
 ```php
+'dsn'      => 'sqlsrv:Server=localhost;Database=DataForge_DB',
+'username' => 'your_db_user',
+'password' => 'your_db_password',
+```
+
+Create `config/mail-local.php` (it is ignored by git):
+```php
+<?php
 return [
-    'class' => 'yii\db\Connection',
-    'dsn' => 'mysql:host=localhost;dbname=yii2basic',
-    'username' => 'root',
-    'password' => '1234',
-    'charset' => 'utf8',
+    'username'      => 'noreply@example.com',   // the From address
+    'brevo_api_key' => 'your-brevo-api-key',
 ];
 ```
 
-**NOTES:**
-- Yii won't create the database for you, this has to be done manually before you can access it.
-- Check and edit the other files in the `config/` directory to customize your application as required.
-- Refer to the README in the `tests` directory for information specific to basic application tests.
+Set a random `cookieValidationKey` in `config/web.php`.
 
-TESTING
--------
-
-Tests are located in `tests` directory. They are developed with [Codeception PHP Testing Framework](https://codeception.com/).
-By default, there are 3 test suites:
-
-- `unit`
-- `functional`
-- `acceptance`
-
-Tests can be executed by running
-
-```
-vendor/bin/codecept run --env php-builtin
+### 3. Set up the database and roles
+```bash
+php yii migrate                          # tables + roles (student, moderator, admin)
+php yii rbac/make-admin you@ug.edu.gh    # make your account an admin
 ```
 
-The command above will execute unit and functional tests. Unit tests are testing the system components, while functional
-tests are for testing user interaction.
-
-
-## Acceptance tests
-
-The `acceptance` suite is configured in `tests/Acceptance.suite.yml`.
-
-### Acceptance tests (PhpBrowser)
-
-By default, acceptance tests use the `PhpBrowser` module and run against the built-in PHP web server started via the
-`php-builtin` environment.
-
+### 4. Run
+```bash
+php yii serve
 ```
-# run all tests with built-in web server
-composer tests
+Then open <http://localhost:8080>.
 
-# run acceptance tests only
-vendor/bin/codecept run Acceptance --env php-builtin
+## Demo data
+
+To see the platform with some life in it:
+
+```bash
+php yii seed/demo    # 10 users, 3 teams, 4 competitions, datasets, notebooks, submissions
+php yii seed/more    # 5 more users, 1 more team, 3 more competitions, more datasets and notebooks
+php yii seed/clean   # removes all demo data and files, leaving real accounts untouched
 ```
 
-### Acceptance tests (WebDriver + Selenium)
+### Demo accounts
 
-To run acceptance tests in a real browser, switch the `acceptance` suite to use the `WebDriver` module.
-`tests/Acceptance.suite.yml` contains an example WebDriver configuration (commented).
+Every demo account uses the password **`password@123`**.
 
-1. Download and start [Selenium Server](https://www.selenium.dev/downloads/).
-2. Install the corresponding browser driver (for example. [GeckoDriver](https://github.com/mozilla/geckodriver/releases) or
-   [ChromeDriver](https://googlechromelabs.github.io/chrome-for-testing/)).
-3. Update `tests/Acceptance.suite.yml` to enable `WebDriver` and disable `PhpBrowser`.
-4. Run:
+| Username | Role |
+|---|---|
+| `kwesi_mensah`, `efua_asante`, `nana_agyeman` | Lecturers (moderators) |
+| `ama_owusu`, `kojo_boateng`, `abena_darko`, `yaw_osei`, `akosua_frimpong`, `kwame_adjei`, `adwoa_sarpong`, `kobby_ansah`, `esi_appiah`, `fiifi_quaye`, `selasi_tetteh`, `naa_lamptey` | Verified students |
 
-```
-vendor/bin/codecept run Acceptance --env php-builtin
-```
-
-## Code coverage support
-
-Code coverage is configured in `codeception.yml`. You can run your tests and collect coverage with the following command:
+## Project structure
 
 ```
-#collect coverage for all tests
-vendor/bin/codecept run --coverage --coverage-html --coverage-xml --env php-builtin
-
-#collect coverage only for unit tests
-vendor/bin/codecept run Unit --coverage --coverage-html --coverage-xml --env php-builtin
-
-#collect coverage for unit and functional tests
-vendor/bin/codecept run Functional,Unit --coverage --coverage-html --coverage-xml --env php-builtin
+components/   scoring, leaderboards, entries, notebook rendering
+controllers/  competitions, datasets, notebooks, teams, approvals, users, notifications
+models/       ActiveRecord models (Post, Competition, Dataset, Team, …)
+migrations/   database schema and role setup
+commands/     console tools (make-admin, demo data)
+views/        page templates
 ```
 
-You can see code coverage output under the `tests/Support/output` directory.
+## Author
 
-## Documentation
-
-- [Internals](docs/internals.md)
-
-## Support the project
-
-[![Open Collective](https://img.shields.io/badge/Open%20Collective-sponsor-7eadf1?style=for-the-badge&logo=open%20collective&logoColor=7eadf1&labelColor=555555)](https://opencollective.com/yiisoft)
-
-## Follow updates
-
-[![Official website](https://img.shields.io/badge/Powered_by-Yii_Framework-green.svg?style=for-the-badge&logo=yii)](https://www.yiiframework.com/)
-[![Follow on X](https://img.shields.io/badge/-Follow%20on%20X-1DA1F2.svg?style=for-the-badge&logo=x&logoColor=white&labelColor=000000)](https://x.com/yiiframework)
-[![Telegram](https://img.shields.io/badge/telegram-join-1DA1F2?style=for-the-badge&logo=telegram)](https://t.me/yii_framework_in_english)
-[![Slack](https://img.shields.io/badge/slack-join-1DA1F2?style=for-the-badge&logo=slack)](https://yiiframework.com/go/slack)
-
-## License
-
-[![License](https://img.shields.io/badge/License-BSD--3--Clause-brightgreen.svg?style=for-the-badge&logo=opensourceinitiative&logoColor=white&labelColor=555555)](LICENSE.md)
+**Vanessa Atta-Fynn** · [GitHub](https://github.com/VanessaAttaFynn)
